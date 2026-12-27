@@ -1,0 +1,7 @@
+dist/
+build/
+ThirdParty/zstddeclib.c
+ThirdParty/zstd-*.tgz
+__pycache__/
+*.pyc
+.DS_Store
