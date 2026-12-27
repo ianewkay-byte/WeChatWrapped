@@ -108,6 +108,7 @@ int WrappedDecryptMessageDict(const uint8_t *encrypted,
     if (outLen) *outLen = 0;
     if (!encrypted || encLen < 16 || (encLen % 16) != 0) return 0;
 
+    /* md5("WCKey") hex string (32 ASCII bytes) is the AES-256 key. */
     static const char *material = "WCKey";
     unsigned char digest[CC_MD5_DIGEST_LENGTH];
     CC_MD5(material, (CC_LONG)strlen(material), digest);
@@ -187,6 +188,7 @@ int WrappedDecryptMessageDict(const uint8_t *encrypted,
     return 1;
 }
 
+/* Avoid "defined but not used" noise for the helper on some clang versions. */
 __attribute__((unused))
 static int WrappedZstdMagicCheck(const uint8_t *bytes, size_t length)
 {

@@ -104,6 +104,7 @@ static NSArray<NSString *> *WrappedReportPropertyNames(void)
         @try {
             [report setValue:value forKey:name];
         } @catch (__unused NSException *exception) {
+            /* A field from an older cache may not fit; defaults remain. */
         }
     }
     if (![report.monthly isKindOfClass:NSArray.class] || report.monthly.count != 12) report.monthly = [report zeroArray:12];

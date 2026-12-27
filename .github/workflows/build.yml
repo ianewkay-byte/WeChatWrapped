@@ -1,0 +1,39 @@
+name: build-wechat-wrapped
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          chmod +x build.sh
+          mkdir -p dist
+          set -o pipefail
+          ./build.sh 2>&1 | tee dist/build.log
+
+      - name: Upload workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeChatWrapped-build
+          path: dist/*
+
+      - name: Publish artifacts branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan artifacts
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -A -f dist
+          git commit -m "Build artifacts ${GITHUB_SHA}" || echo "nothing to commit"
+          git push --force origin artifacts

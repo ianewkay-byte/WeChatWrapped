@@ -25,6 +25,7 @@ NSString *WrappedSafeString(id _Nullable value)
 static NSString *WrappedTrimNumberString(NSString *string)
 {
     if ([string containsString:@"."]) {
+        NSCharacterSet *set = [NSCharacterSet characterSetWithCharactersInString:@"0"];
         while ([string hasSuffix:@"0"]) string = [string substringToIndex:string.length - 1];
         if ([string hasSuffix:@"."]) string = [string substringToIndex:string.length - 1];
     }
@@ -110,6 +111,8 @@ static BOOL WrappedReadVarint(const uint8_t *bytes, size_t length, size_t *posit
     return NO;
 }
 
+/// Reads one length-delimited string field from a protobuf message. The
+/// contact blobs only need fields 1/2/3, so a tiny wire-format walker is enough.
 NSString *WrappedProtoString(NSData * _Nullable data, int field)
 {
     if (![data isKindOfClass:NSData.class] || data.length == 0 || field <= 0) return @"";
