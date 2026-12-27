@@ -1,4 +1,5 @@
 #import "WrappedUtil.h"
+#import "Wrapped.h"
 #import <CommonCrypto/CommonDigest.h>
 #import <time.h>
 #import <stdio.h>

@@ -124,7 +124,7 @@ static NSInteger WrappedIndexOfMaximum(NSArray<NSNumber *> *values)
 @property (nonatomic, strong) UITextView *textView;
 @property (nonatomic, strong) UIActivityIndicatorView *spinner;
 @property (nonatomic, strong) UILabel *hintLabel;
-@property (nonatomic, strong) UIButton *copyButton;
+@property (nonatomic, strong) UIButton *clipboardButton;
 @property (nonatomic, copy) NSString *probeText;
 @end
 
@@ -152,11 +152,11 @@ static NSInteger WrappedIndexOfMaximum(NSArray<NSNumber *> *values)
     title.tag = 1002;
     [self.view addSubview:title];
 
-    _copyButton = WrappedPillButton(@"复制", [UIColor colorWithWhite:1.0 alpha:0.08], WrappedColor(WRAPPED_COLOR_GREEN), 13.0);
-    [_copyButton addTarget:self action:@selector(copyTapped) forControlEvents:UIControlEventTouchUpInside];
-    _copyButton.tag = 1003;
-    _copyButton.enabled = NO;
-    [self.view addSubview:_copyButton];
+    _clipboardButton = WrappedPillButton(@"复制", [UIColor colorWithWhite:1.0 alpha:0.08], WrappedColor(WRAPPED_COLOR_GREEN), 13.0);
+    [_clipboardButton addTarget:self action:@selector(copyTapped) forControlEvents:UIControlEventTouchUpInside];
+    _clipboardButton.tag = 1003;
+    _clipboardButton.enabled = NO;
+    [self.view addSubview:_clipboardButton];
 
     _textView = [[UITextView alloc] initWithFrame:CGRectZero];
     _textView.backgroundColor = WrappedColor(WRAPPED_COLOR_CARD);
@@ -187,7 +187,7 @@ static NSInteger WrappedIndexOfMaximum(NSArray<NSNumber *> *values)
         dispatch_async(dispatch_get_main_queue(), ^{
             self.probeText = probe;
             self.textView.text = probe;
-            self.copyButton.enabled = YES;
+            self.clipboardButton.enabled = YES;
             self.hintLabel.hidden = YES;
             [self.spinner stopAnimating];
         });
@@ -209,7 +209,7 @@ static NSInteger WrappedIndexOfMaximum(NSArray<NSNumber *> *values)
     close.frame = CGRectMake(12.0, top, 36.0, 36.0);
     UILabel *title = (UILabel *)[self.view viewWithTag:1002];
     title.frame = CGRectMake(60.0, top, width - 120.0, 36.0);
-    _copyButton.frame = CGRectMake(width - 12.0 - 62.0, top, 62.0, 34.0);
+    _clipboardButton.frame = CGRectMake(width - 12.0 - 62.0, top, 62.0, 34.0);
     _textView.frame = CGRectMake(12.0, top + 48.0, width - 24.0, self.view.bounds.size.height - top - 48.0 - inset.bottom - 12.0);
     _spinner.frame = CGRectMake((width - 24.0) / 2.0, CGRectGetMidY(_textView.frame) - 30.0, 24.0, 24.0);
     _hintLabel.frame = CGRectMake(20.0, CGRectGetMidY(_textView.frame) + 6.0, width - 40.0, 20.0);
@@ -219,9 +219,9 @@ static NSInteger WrappedIndexOfMaximum(NSArray<NSNumber *> *values)
 {
     if (self.probeText.length == 0) return;
     UIPasteboard.generalPasteboard.string = self.probeText;
-    [self.copyButton setTitle:@"已复制" forState:UIControlStateNormal];
+    [self.clipboardButton setTitle:@"已复制" forState:UIControlStateNormal];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self.copyButton setTitle:@"复制" forState:UIControlStateNormal];
+        [self.clipboardButton setTitle:@"复制" forState:UIControlStateNormal];
     });
 }
 
@@ -316,7 +316,9 @@ static NSInteger WrappedIndexOfMaximum(NSArray<NSNumber *> *values)
     _shareButton.frame = CGRectMake(width - 12.0 - 88.0, top + 1.0, 88.0, 34.0);
     _titleLabel.frame = CGRectMake(56.0, top, width - 112.0, 36.0);
     _scrollView.frame = CGRectMake(0.0, top + 46.0, width, self.view.bounds.size.height - top - 46.0);
-    _scrollView.verticalScrollIndicatorInsets.bottom = inset.bottom;
+    UIEdgeInsets indicatorInsets = _scrollView.verticalScrollIndicatorInsets;
+    indicatorInsets.bottom = inset.bottom;
+    _scrollView.verticalScrollIndicatorInsets = indicatorInsets;
 }
 
 - (void)closeTapped
@@ -743,7 +745,7 @@ static NSInteger WrappedIndexOfMaximum(NSArray<NSNumber *> *values)
     if (self.loading) return;
     if (self.report == nil) return;
     [self.contentStack addArrangedSubview:[self yearRow]];
-    NSArray<UIView *> *views = [self.reportViewsForReport:self.report export:NO anonymous:self.anonymous];
+    NSArray<UIView *> *views = [self reportViewsForReport:self.report export:NO anonymous:self.anonymous];
     for (UIView *view in views) [self.contentStack addArrangedSubview:view];
     [self.view setNeedsLayout];
     [self.view layoutIfNeeded];
